@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Home Automation System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   RESET & BASE
+============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#050a18;--bg2:#080f22;--bg3:#0d1530;
+  --card:rgba(255,255,255,.035);--card-border:rgba(255,255,255,.07);
+  --cyan:#00d4ff;--purple:#7b2fff;--green:#00e676;--orange:#ff9800;
+  --red:#ff3860;--yellow:#ffd600;--pink:#ff4da6;
+  --text:#e8eaf6;--text-muted:#9fa8c7;--text-dim:#606888;
+  --sidebar-w:240px;
+  --gradient:linear-gradient(135deg,var(--cyan),var(--purple));
+}
+html,body{height:100%;font-family:'Josefin Sans','ITC Avant Garde Gothic','Futura',sans-serif;background:var(--bg);color:var(--text);letter-spacing:.04em;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+button,input{font-family:inherit;}
+
+/* ============================================================
+   LAYOUT
+============================================================ */
+.page{display:none;}
+.page.active{display:flex;min-height:100vh;}
+
+/* ============================================================
+   LOGIN PAGE
+============================================================ */
+.login-bg{
+  display:flex;align-items:center;justify-content:center;min-height:100vh;width:100%;
+  background:radial-gradient(ellipse at 20% 50%,rgba(123,47,255,.18) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 20%,rgba(0,212,255,.12) 0%,transparent 50%),
+             var(--bg);
+  position:relative;overflow:hidden;
+}
+.particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.particle{position:absolute;border-radius:50%;opacity:.5;animation:float linear infinite;}
+@keyframes float{0%{transform:translateY(110vh) rotate(0);}100%{transform:translateY(-10vh) rotate(720deg);}}
+.login-card{
+  position:relative;z-index:2;background:rgba(13,21,48,.85);
+  border:1px solid rgba(255,255,255,.09);border-radius:20px;
+  padding:40px 36px;width:100%;max-width:420px;
+  backdrop-filter:blur(20px);box-shadow:0 24px 80px rgba(0,0,0,.5),0 0 60px rgba(0,212,255,.06);
+}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo .icon-wrap{font-size:44px;background:var(--gradient);width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(123,47,255,.35);}
+.login-logo h1{font-size:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.login-logo p{font-size:10px;letter-spacing:.12em;color:var(--text-dim);text-transform:uppercase;margin-top:4px;}
+.form-label{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
+.input-wrap{position:relative;}
+.form-input{
+  width:100%;padding:14px 44px 14px 16px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--text);
+  font-size:14px;font-family:inherit;outline:none;transition:.2s;
+}
+.form-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,212,255,.12);}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-dim);}
+.form-error{font-size:11px;color:var(--red);letter-spacing:.04em;margin-top:6px;display:none;}
+.form-error.show{display:block;}
+.form-group{margin-bottom:20px;}
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border:none;border-radius:10px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;transition:.2s;outline:none;}
+.btn-primary{background:var(--gradient);color:#fff;box-shadow:0 4px 20px rgba(123,47,255,.35);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(123,47,255,.5);}
+.btn-danger{background:linear-gradient(135deg,var(--red),#c62828);color:#fff;}
+.btn-full{width:100%;}
+.btn-lg{padding:15px 28px;font-size:13px;}
+
+/* ============================================================
+   APP LAYOUT (sidebar + main)
+============================================================ */
+.app-layout{display:flex;width:100%;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;background:rgba(8,15,34,.9);
+  border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;
+  padding:24px 16px;position:fixed;left:0;top:0;height:100vh;overflow-y:auto;
+  z-index:100;backdrop-filter:blur(12px);transition:transform .3s;
+}
+.sidebar-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px;padding:0 4px;}
+.logo-icon{font-size:28px;width:44px;height:44px;background:var(--gradient);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 16px rgba(123,47,255,.4);}
+.logo-text{font-size:13px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;}
+.logo-sub{font-size:9px;letter-spacing:.08em;color:var(--text-dim);text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{flex:1;}
+.nav-section-label{font-size:9px;font-weight:700;letter-spacing:.16em;color:var(--text-dim);text-transform:uppercase;padding:16px 8px 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;
+  font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-muted);cursor:pointer;transition:.15s;margin-bottom:2px;
+}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--text);}
+.nav-item.active{background:linear-gradient(90deg,rgba(0,212,255,.15),rgba(123,47,255,.1));color:var(--cyan);border-left:3px solid var(--cyan);}
+.nav-icon{font-size:15px;width:20px;text-align:center;}
+.sidebar-footer{padding-top:16px;border-top:1px solid rgba(255,255,255,.06);}
+.fb-status{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.06em;color:var(--text-dim);padding:8px 4px;}
+.fb-dot{width:8px;height:8px;border-radius:50%;background:var(--text-dim);flex-shrink:0;transition:.3s;}
+.fb-dot.connected{background:var(--green);box-shadow:0 0 8px var(--green);}
+.fb-dot.disconnected{background:var(--red);}
+
+/* MAIN */
+.main-content{flex:1;margin-left:var(--sidebar-w);padding:28px 32px;min-height:100vh;background:var(--bg);}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+.page-title{font-size:22px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.page-subtitle{font-size:10px;letter-spacing:.08em;color:var(--text-dim);text-transform:uppercase;margin-top:4px;}
+.time-display{font-size:13px;font-weight:700;letter-spacing:.10em;color:var(--cyan);background:rgba(0,212,255,.08);padding:8px 14px;border-radius:8px;border:1px solid rgba(0,212,255,.15);}
+
+/* ============================================================
+   CARDS
+============================================================ */
+.card{
+  background:var(--card);border:1px solid var(--card-border);border-radius:14px;
+  padding:20px;margin-bottom:0;transition:border-color .2s;
+}
+.card:hover{border-color:rgba(255,255,255,.12);}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-size:12px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--text-muted);}
+.card-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.card-icon.cyan{background:rgba(0,212,255,.15);}
+.card-icon.purple{background:rgba(123,47,255,.15);}
+.card-icon.green{background:rgba(0,230,118,.15);}
+.card-icon.orange{background:rgba(255,152,0,.15);}
+.card-icon.red{background:rgba(255,56,96,.15);}
+
+/* ============================================================
+   GRIDS
+============================================================ */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+@media(max-width:900px){.grid-3{grid-template-columns:1fr 1fr;}.grid-4{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+/* ============================================================
+   DATA ROWS
+============================================================ */
+.data-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.data-row:last-child{border:none;}
+.data-key{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);}
+.data-val{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--text);}
+
+/* ============================================================
+   STAT TILES
+============================================================ */
+.stat-tile{text-align:center;padding:12px 8px;background:rgba(255,255,255,.03);border-radius:10px;}
+.stat-value{font-size:20px;font-weight:700;letter-spacing:.08em;}
+.stat-value.cyan{color:var(--cyan);}
+.stat-value.purple{color:var(--purple);}
+.stat-value.green{color:var(--green);}
+.stat-value.orange{color:var(--orange);}
+.stat-label{font-size:9px;letter-spacing:.10em;text-transform:uppercase;color:var(--text-dim);margin-top:4px;}
+
+/* ============================================================
+   TOGGLE SWITCH
+============================================================ */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.toggle-row:last-child{border:none;}
+.toggle-label{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text-muted);display:flex;align-items:center;gap:8px;}
+.toggle{position:relative;display:inline-block;cursor:pointer;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{
+  width:46px;height:24px;background:rgba(255,255,255,.08);border-radius:12px;
+  position:relative;transition:.3s;border:1px solid rgba(255,255,255,.1);
+}
+.toggle input:checked ~ .toggle-track{background:linear-gradient(90deg,var(--cyan),var(--purple));border-color:transparent;box-shadow:0 0 12px rgba(0,212,255,.4);}
+.toggle-thumb{
+  position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;
+  top:2px;left:2px;transition:.3s;box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+.toggle input:checked ~ .toggle-track .toggle-thumb{left:24px;}
+
+/* ============================================================
+   STATUS BADGES
+============================================================ */
+.status-badge{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+.status-badge.online{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.3);}
+.status-badge.offline{background:rgba(255,56,96,.1);color:var(--red);border:1px solid rgba(255,56,96,.2);}
+
+/* ============================================================
+   PROGRESS BAR
+============================================================ */
+.progress-bar-wrap{width:100%;height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:3px;transition:width .4s;}
+
+/* ============================================================
+   QUICK NAV
+============================================================ */
+.quick-nav{display:flex;gap:12px;flex-wrap:wrap;}
+.quick-nav-btn{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:14px 20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  border-radius:12px;cursor:pointer;transition:.2s;
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);
+}
+.quick-nav-btn:hover{background:rgba(0,212,255,.08);border-color:rgba(0,212,255,.2);color:var(--cyan);}
+.qn-icon{font-size:22px;}
+
+/* ============================================================
+   LOCK BUTTONS
+============================================================ */
+.lock-btn-group{display:flex;gap:10px;margin-top:20px;}
+.lock-btn{flex:1;padding:12px;border:none;border-radius:10px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.lock-action{background:rgba(255,56,96,.15);color:var(--red);border:1px solid rgba(255,56,96,.25);}
+.lock-action:hover{background:rgba(255,56,96,.25);}
+.unlock-action{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.25);}
+.unlock-action:hover{background:rgba(0,230,118,.22);}
+
+/* ============================================================
+   CAMERA FEED
+============================================================ */
+.camera-feed{
+  width:100%;aspect-ratio:16/9;background:rgba(0,0,0,.5);border-radius:10px;
+  border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;overflow:hidden;position:relative;
+}
+.camera-offline-icon{font-size:32px;opacity:.4;}
+.camera-offline-text{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);}
+
+/* ============================================================
+   TEMP DISPLAY
+============================================================ */
+.temp-display{display:flex;align-items:baseline;justify-content:center;gap:4px;margin:12px 0;}
+.temp-number{font-size:56px;font-weight:700;letter-spacing:-.02em;}
+.temp-unit{font-size:22px;font-weight:400;color:var(--text-muted);}
+
+/* ============================================================
+   DANGER ALERT
+============================================================ */
+.danger-alert{
+  display:none;padding:16px 20px;background:rgba(255,56,96,.12);
+  border:1px solid rgba(255,56,96,.3);border-radius:12px;margin-bottom:0;
+}
+.danger-alert.active{display:block;animation:pulse-border 1.5s infinite;}
+@keyframes pulse-border{0%,100%{box-shadow:0 0 0 0 rgba(255,56,96,.4);}50%{box-shadow:0 0 0 8px rgba(255,56,96,0);}}
+.danger-alert-title{font-size:13px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--red);margin-bottom:6px;}
+.danger-alert-msg{font-size:11px;color:rgba(255,100,100,.8);letter-spacing:.03em;line-height:1.5;}
+
+/* ============================================================
+   SETTINGS OPTIONS
+============================================================ */
+.settings-option{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:8px;
+  cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--text-muted);
+  transition:.15s;border:1px solid transparent;margin-bottom:6px;
+}
+.settings-option:hover{background:rgba(255,255,255,.04);}
+.settings-option.selected{background:rgba(0,212,255,.1);color:var(--cyan);border-color:rgba(0,212,255,.2);}
+.opt-icon{font-size:16px;}
+
+/* ============================================================
+   TOAST
+============================================================ */
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{
+  padding:12px 18px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);
+  animation:slide-in .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+.toast.success{background:rgba(0,230,118,.2);color:var(--green);border-color:rgba(0,230,118,.3);}
+.toast.error{background:rgba(255,56,96,.2);color:var(--red);border-color:rgba(255,56,96,.3);}
+.toast.info{background:rgba(0,212,255,.15);color:var(--cyan);border-color:rgba(0,212,255,.25);}
+.toast.warning{background:rgba(255,152,0,.15);color:var(--orange);border-color:rgba(255,152,0,.25);}
+@keyframes slide-in{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:none;}}
+
+/* ============================================================
+   HAMBURGER
+============================================================ */
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:200;background:rgba(8,15,34,.9);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text);font-size:18px;width:38px;height:38px;cursor:pointer;align-items:center;justify-content:center;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;}
+@media(max-width:768px){
+  .hamburger{display:flex;}
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay.open{display:block;}
+  .main-content{margin-left:0;padding:20px 16px;}
+}
+
+/* ============================================================
+   LDR BAR
+============================================================ */
+.ldr-label-row{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.06em;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;}
+
+/* ============================================================
+   SLAVE CHIPS
+============================================================ */
+.slave-count{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;}
+.slave-chip{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+.slave-chip.on{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.25);}
+.slave-chip.off{background:rgba(255,56,96,.1);color:var(--red);border:1px solid rgba(255,56,96,.2);}
+
+/* ============================================================
+   FADE IN
+============================================================ */
+.fade-in{animation:fadein .4s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* ============================================================
+   SECTION MARGINS
+============================================================ */
+.mb-24{margin-bottom:24px;}
+
+/* ============================================================
+   FAN ANIMATION
+============================================================ */
+@keyframes spin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+.fan-spin.spinning{display:inline-block;animation:spin .6s linear infinite;}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOAST CONTAINER
+============================================================ -->
+<div id="toastContainer" class="toast-container"></div>
+<div class="hamburger" id="hamburger">☰</div>
+
+<!-- ============================================================
+     PAGE: LOGIN
+============================================================ -->
+<div class="page active" id="page-login">
+  <div class="login-bg">
+    <div class="particles" id="particles"></div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="icon-wrap">🏠</div>
+        <h1>Home Automation</h1>
+        <p>Smart Control System v1.0</p>
+      </div>
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="password">Access Password</label>
+          <div class="input-wrap">
+            <input class="form-input" type="password" id="password" placeholder="Enter password" autocomplete="current-password"/>
+            <button type="button" class="pw-toggle" id="pwToggle">👁</button>
+          </div>
+          <p class="form-error" id="pwError">Incorrect password. Please try again.</p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg">Authenticate →</button>
+      </form>
+      <div style="margin-top:24px;text-align:center;">
+        <p style="font-size:10px;letter-spacing:.08em;color:var(--text-dim);">AUTOBOT IoT Platform · ESP32 Network · Firebase Realtime DB</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP SHELL (pages 2–7 share this layout)
+============================================================ -->
+<div class="page" id="page-app">
+  <!-- Sidebar overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏠</div>
+      <div><div class="logo-text">Home Auto</div><div class="logo-sub">Control Panel</div></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item" data-nav="home"><span class="nav-icon">📊</span>Dashboard</div>
+      <div class="nav-section-label">Rooms</div>
+      <div class="nav-item" data-nav="hall"><span class="nav-icon">🚪</span>Hall</div>
+      <div class="nav-item" data-nav="bedroom"><span class="nav-icon">🛏</span>Bedroom</div>
+      <div class="nav-item" data-nav="kitchen"><span class="nav-icon">🍳</span>Kitchen</div>
+      <div class="nav-item" data-nav="door"><span class="nav-icon">🔒</span>Door</div>
+      <div class="nav-section-label">System</div>
+      <div class="nav-item" data-nav="settings"><span class="nav-icon">⚙️</span>Settings</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="fb-status"><div class="fb-dot" id="fbDot"></div><span id="fbLabel">Connecting…</span></div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- === DASHBOARD === -->
+    <section class="section fade-in" id="sec-home" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Dashboard</div><div class="page-subtitle">Real-time · Firebase Realtime DB · ESP-NOW Network</div></div>
+        <div class="time-display" id="clockDisplay"></div>
+      </div>
+
+      <div class="card mb-24">
+        <div class="card-header"><div class="card-title">Quick Navigation</div></div>
+        <div class="quick-nav">
+          <div class="quick-nav-btn" data-nav="hall"><div class="qn-icon">🚪</div>Hall</div>
+          <div class="quick-nav-btn" data-nav="bedroom"><div class="qn-icon">🛏</div>Bedroom</div>
+          <div class="quick-nav-btn" data-nav="kitchen"><div class="qn-icon">🍳</div>Kitchen</div>
+          <div class="quick-nav-btn" data-nav="door"><div class="qn-icon">🔒</div>Door</div>
+          <div class="quick-nav-btn" data-nav="settings"><div class="qn-icon">⚙️</div>Settings</div>
+        </div>
+      </div>
+
+      <div class="card mb-24">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="card-icon cyan">📡</div>
+            <div><div class="card-title">Master ESP32 Hub</div><div style="font-size:10px;color:var(--text-dim);margin-top:2px;letter-spacing:.04em;">Main gateway · ESP-NOW coordinator</div></div>
+          </div>
+          <span class="status-badge offline" id="masterStatus">Offline</span>
+        </div>
+        <div class="grid-4">
+          <div class="stat-tile"><div class="stat-value cyan" id="connectedCount">0</div><div class="stat-label">Slaves Online</div></div>
+          <div><div class="data-key">📶 WiFi</div><div class="data-val" id="masterWifi" style="margin-top:4px;">—</div></div>
+          <div><div class="data-key">📡 ESP-NOW</div><div class="data-val" id="masterEspnow" style="margin-top:4px;">—</div></div>
+          <div><div class="data-key">🕐 Updated</div><div class="data-val" id="masterLastUpdate" style="margin-top:4px;">—</div></div>
+        </div>
+        <div class="slave-count" id="slaveChips"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="cursor:pointer;" onclick="navigate('hall')">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:10px;"><div class="card-icon cyan">🚪</div><div class="card-title">Hall Slave ESP32</div></div>
+            <span class="status-badge offline" id="d-hallStatus">Offline</span>
+          </div>
+          <div class="data-row"><span class="data-key">🏃 Motion</span><span class="data-val" id="d-hallMotion">—</span></div>
+          <div class="data-row"><span class="data-key">☀️ LDR</span><span class="data-val" id="d-hallLdr">—</span></div>
+          <div class="data-row"><span class="data-key">💡 Light</span><span class="data-val" id="d-hallLight">—</span></div>
+          <div class="data-row"><span class="data-key">🌀 Fan</span><span class="data-val" id="d-hallFan">—</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="navigate('bedroom')">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:10px;"><div class="card-icon purple">🛏</div><div class="card-title">Bedroom Slave ESP32</div></div>
+            <span class="status-badge offline" id="d-bedroomStatus">Offline</span>
+          </div>
+          <div class="data-row"><span class="data-key">🌡 Temperature</span><span class="data-val" id="d-bedroomTemp">—</span></div>
+          <div class="data-row"><span class="data-key">🏃 Motion</span><span class="data-val" id="d-bedroomMotion">—</span></div>
+          <div class="data-row"><span class="data-key">🌀 Fan Speed</span><span class="data-val" id="d-bedroomFanSpeed">—</span></div>
+          <div class="data-row"><span class="data-key">💡 Bed Light</span><span class="data-val" id="d-bedroomLight">—</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="navigate('kitchen')">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:10px;"><div class="card-icon orange">🍳</div><div class="card-title">Kitchen Slave ESP32</div></div>
+            <span class="status-badge offline" id="d-kitchenStatus">Offline</span>
+          </div>
+          <div class="data-row"><span class="data-key">⚗️ MQ-2 Gas</span><span class="data-val" id="d-kitchenGas">—</span></div>
+          <div class="data-row"><span class="data-key">💡 Light</span><span class="data-val" id="d-kitchenLight">—</span></div>
+          <div class="data-row"><span class="data-key">🌀 Exhaust</span><span class="data-val" id="d-kitchenExhaust">—</span></div>
+          <div class="data-row"><span class="data-key">🔔 Buzzer</span><span class="data-val" id="d-kitchenBuzzer">—</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="navigate('door')">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:10px;"><div class="card-icon green">🔒</div><div class="card-title">Door Slave ESP32</div></div>
+            <span class="status-badge offline" id="d-doorStatus">Offline</span>
+          </div>
+          <div class="data-row"><span class="data-key">🔐 Lock</span><span class="data-val" id="d-doorLock">—</span></div>
+          <div class="data-row"><span class="data-key">📷 Camera</span><span class="data-val" id="d-doorCamera">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === HALL === -->
+    <section class="section fade-in" id="sec-hall" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Hall Control</div><div class="page-subtitle">PIR Motion · LDR Sensor · Auto Mode</div></div>
+        <div class="time-display" id="clockHall"></div>
+      </div>
+      <div class="grid-3 mb-24">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Sensor Data</div><div class="card-icon cyan">📡</div></div>
+          <div class="data-row"><span class="data-key">🏃 Motion</span><span class="data-val" id="h-motion">—</span></div>
+          <div class="data-row" style="flex-direction:column;align-items:flex-start;gap:6px;border:none;">
+            <div style="display:flex;justify-content:space-between;width:100%;"><span class="data-key">☀️ LDR Value</span><span class="data-val" id="h-ldr">—</span></div>
+            <div class="ldr-label-row"><span>Dark</span><span id="h-ldrPct">0%</span><span>Bright</span></div>
+            <div class="progress-bar-wrap"><div class="progress-bar" id="h-ldrBar" style="width:0%;background:linear-gradient(90deg,var(--purple),var(--cyan),var(--yellow));"></div></div>
+          </div>
+          <div class="data-row"><span class="data-key">🌤 Environment</span><span class="data-val" id="h-env">—</span></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Device Controls</div><div class="card-icon purple">🎛</div></div>
+          <div class="toggle-row">
+            <div class="toggle-label"><span>💡</span>Hall Light<br/><small style="font-size:10px;color:var(--text-dim);" id="h-lightState">OFF</small></div>
+            <label class="toggle"><input type="checkbox" id="h-lightToggle"/><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label"><span>🌀</span>Hall Fan<br/><small style="font-size:10px;color:var(--text-dim);" id="h-fanState">OFF</small></div>
+            <label class="toggle"><input type="checkbox" id="h-fanToggle"/><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label"><span>🤖</span>Auto Mode<br/><small style="font-size:10px;color:var(--text-dim);" id="h-autoState">Disabled</small></div>
+            <label class="toggle"><input type="checkbox" id="h-autoToggle"/><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Automation Logic</div><div class="card-icon green">🤖</div></div>
+          <div style="padding:12px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.12);border-radius:8px;margin-bottom:16px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;">Rule</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.6;">IF <b style="color:var(--text);">Motion = TRUE</b><br/>AND <b style="color:var(--text);">LDR = Dark</b><br/>THEN <b style="color:var(--green);">Hall Light ON</b></div>
+          </div>
+          <div style="font-size:13px;font-weight:600;letter-spacing:.04em;padding:12px;border-radius:8px;background:rgba(255,255,255,.04);color:var(--text-muted);" id="h-autoStatus">Loading…</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Hall Summary</div><div class="card-icon orange">📋</div></div>
+        <div class="grid-4">
+          <div class="stat-tile"><div class="stat-value cyan" id="h-s-light">—</div><div class="stat-label">Light</div></div>
+          <div class="stat-tile"><div class="stat-value purple" id="h-s-fan">—</div><div class="stat-label">Fan</div></div>
+          <div class="stat-tile"><div class="stat-value green" id="h-s-motion">—</div><div class="stat-label">Motion</div></div>
+          <div class="stat-tile"><div class="stat-value orange" id="h-s-auto">—</div><div class="stat-label">Auto Mode</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === BEDROOM === -->
+    <section class="section fade-in" id="sec-bedroom" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Bedroom Control</div><div class="page-subtitle">MCP9808 Temp · PIR Motion · Auto Fan Speed</div></div>
+        <div class="time-display" id="clockBedroom"></div>
+      </div>
+      <div class="grid-3 mb-24">
+        <div class="card" style="text-align:center;">
+          <div class="card-header"><div class="card-title">MCP9808 Temperature</div><div class="card-icon red">🌡</div></div>
+          <div class="temp-display"><span class="temp-number" id="b-temp" style="color:var(--cyan);">--</span><span class="temp-unit">°C</span></div>
+          <div class="progress-bar-wrap" style="height:8px;"><div class="progress-bar" id="b-tempBar" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--orange),var(--red));"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);margin-top:4px;letter-spacing:.06em;"><span>20°C</span><span>30°C</span><span>40°C</span></div>
+          <div style="margin-top:12px;"><span class="data-key">🏃 Motion:</span><span class="data-val" id="b-motion" style="margin-left:8px;">—</span></div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card-header"><div class="card-title">Fan Speed</div><div class="card-icon purple">🌀</div></div>
+          <div style="font-size:36px;margin:8px 0;" id="b-fanIcon">🌀</div>
+          <div class="stat-value purple" id="b-fanSpeed">0%</div>
+          <div class="stat-label">Current Speed</div>
+          <div class="progress-bar-wrap" style="margin-top:16px;height:8px;"><div class="progress-bar" id="b-fanBar" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--red));"></div></div>
+          <div style="margin-top:16px;text-align:left;">
+            <div class="data-row"><span class="data-key">30–32°C</span><span class="data-val">40%</span></div>
+            <div class="data-row"><span class="data-key">33–35°C</span><span class="data-val">70%</span></div>
+            <div class="data-row"><span class="data-key">36°C+</span><span class="data-val" style="color:var(--red);">100%</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Device Controls</div><div class="card-icon green">🎛</div></div>
+          <div class="toggle-row">
+            <div class="toggle-label"><span>💡</span>Bed Light<br/><small style="font-size:10px;color:var(--text-dim);" id="b-lightState">OFF</small></div>
+            <label class="toggle"><input type="checkbox" id="b-lightToggle"/><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label"><span>🌀</span>Bedroom Fan<br/><small style="font-size:10px;color:var(--text-dim);" id="b-fanState">OFF</small></div>
+            <label class="toggle"><input type="checkbox" id="b-fanToggle"/><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label"><span>🤖</span>Bed Auto<br/><small style="font-size:10px;color:var(--text-dim);" id="b-autoState">Disabled</small></div>
+            <label class="toggle"><input type="checkbox" id="b-autoToggle"/><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Automation Logic</div><div class="card-icon cyan">🤖</div></div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;padding:14px;background:rgba(123,47,255,.08);border:1px solid rgba(123,47,255,.18);border-radius:10px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--purple);margin-bottom:8px;">Rule</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.7;">IF <b style="color:var(--text);">Motion = TRUE</b><br/>AND <b style="color:var(--text);">Temp &gt; 30°C</b><br/>THEN <b style="color:var(--green);">Fan ON + Auto Speed</b></div>
+          </div>
+          <div style="flex:2;min-width:240px;padding:14px;background:rgba(255,255,255,.04);border-radius:10px;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--text-muted);" id="b-autoStatus">Loading…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === KITCHEN === -->
+    <section class="section fade-in" id="sec-kitchen" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Kitchen Control</div><div class="page-subtitle">MQ-2 Gas Sensor · Safety Alert System</div></div>
+        <div class="time-display" id="clockKitchen"></div>
+      </div>
+      <div class="danger-alert mb-24" id="k-gasAlert">
+        <div class="danger-alert-title">⚠ GAS LEAK DETECTED</div>
+        <div class="danger-alert-msg">MQ-2 sensor triggered — Hall buzzer activated. Ventilate the area immediately.</div>
+      </div>
+      <div class="grid-3 mb-24">
+        <div class="card" style="text-align:center;">
+          <div class="card-header"><div class="card-title">MQ-2 Gas Sensor</div><div class="card-icon red">⚗️</div></div>
+          <div style="font-size:48px;margin:12px 0;">⚗️</div>
+          <div class="stat-value" id="k-gasVal" style="font-size:18px;color:var(--green);">SAFE</div>
+          <div style="margin-top:20px;padding:12px;background:rgba(255,56,96,.06);border:1px solid rgba(255,56,96,.12);border-radius:8px;">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Safety Logic</div>
+            <div style="font-size:11px;color:var(--text-dim);line-height:1.6;">Gas detected → Buzzer ON → Alert<br/>Use BUZZER OFF to silence<br/>Alert stays until gas clears</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Device Controls</div><div class="card-icon orange">🎛</div></div>
+          <div class="toggle-row">
+            <div class="toggle-label"><span>💡</span>Kitchen Light<br/><small style="font-size:10px;color:var(--text-dim);" id="k-lightState">OFF</small></div>
+            <label class="toggle"><input type="checkbox" id="k-lightToggle"/><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label"><span>🌀</span>Exhaust Fan<br/><small style="font-size:10px;color:var(--text-dim);" id="k-exhaustState">OFF</small></div>
+            <label class="toggle"><input type="checkbox" id="k-exhaustToggle"/><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+          </div>
+          <div style="padding:14px 0;">
+            <div class="data-row" style="margin-bottom:10px;border:none;"><span class="data-key">🔔 Buzzer</span><span class="data-val" id="k-buzzerState">OFF</span></div>
+            <button class="btn btn-danger" style="width:100%;" id="k-buzzerOffBtn" disabled>🔕 Buzzer OFF</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Kitchen Status</div><div class="card-icon green">📋</div></div>
+          <div style="font-size:13px;font-weight:600;padding:16px;border-radius:8px;background:rgba(255,255,255,.04);letter-spacing:.04em;color:var(--text-muted);" id="k-statusMsg">Checking…</div>
+          <div style="margin-top:20px;">
+            <div class="data-row"><span class="data-key">💡 Light</span><span class="data-val" id="k-ls">—</span></div>
+            <div class="data-row"><span class="data-key">🌀 Exhaust</span><span class="data-val" id="k-es">—</span></div>
+            <div class="data-row"><span class="data-key">🔔 Buzzer</span><span class="data-val" id="k-bs">—</span></div>
+            <div class="data-row"><span class="data-key">⚗️ Gas</span><span class="data-val" id="k-gs">—</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === DOOR === -->
+    <section class="section fade-in" id="sec-door" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Door Security</div><div class="page-subtitle">Solenoid Lock via MOSFET · Camera Monitor</div></div>
+        <div class="time-display" id="clockDoor"></div>
+      </div>
+      <div class="grid-2 mb-24">
+        <div class="card" style="text-align:center;">
+          <div class="card-header"><div class="card-title">Door Lock</div><div class="card-icon green">🔐</div></div>
+          <div style="font-size:72px;margin:20px 0 8px;transition:all .3s;" id="dr-lockIcon">🔒</div>
+          <div class="stat-value" id="dr-lockStatus" style="font-size:22px;letter-spacing:.12em;">LOCKED</div>
+          <div style="font-size:12px;color:var(--text-muted);letter-spacing:.06em;margin-top:8px;" id="dr-statusMsg">Door is secured</div>
+          <div class="lock-btn-group">
+            <button class="lock-btn lock-action" id="dr-lockBtn">🔒 LOCK DOOR</button>
+            <button class="lock-btn unlock-action" id="dr-unlockBtn">🔓 UNLOCK</button>
+          </div>
+          <div style="margin-top:16px;padding:10px;background:rgba(255,255,255,.04);border-radius:8px;">
+            <p style="font-size:10px;color:var(--text-dim);letter-spacing:.06em;">Controlled via MOSFET — Master ESP32 signals solenoid directly</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Security Camera</div><div class="card-icon purple">📷</div></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--text-muted);text-transform:uppercase;">Status:</span>
+            <span id="dr-cameraStatus" style="font-size:13px;font-weight:700;">—</span>
+          </div>
+          <div class="camera-feed">
+            <div class="camera-offline-icon">📷</div>
+            <div class="camera-offline-text">Camera module offline</div>
+            <div style="font-size:10px;color:var(--text-dim);margin-top:4px;letter-spacing:.06em;">Connect webcam to Door ESP32</div>
+          </div>
+          <div style="margin-top:16px;">
+            <div class="data-row"><span class="data-key">📡 Feed</span><span class="data-val">WebSocket stream</span></div>
+            <div class="data-row"><span class="data-key">🔌 Module</span><span class="data-val">ESP32-CAM</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === SETTINGS === -->
+    <section class="section fade-in" id="sec-settings" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Settings</div><div class="page-subtitle">Preferences synced to Firebase</div></div>
+        <div class="time-display" id="clockSettings"></div>
+      </div>
+      <div class="grid-2 mb-24">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Theme</div><div class="card-icon purple">🎨</div></div>
+          <div class="settings-option selected" data-group="theme" data-value="dark"><span class="opt-icon">🌙</span> Dark Mode</div>
+          <div class="settings-option" data-group="theme" data-value="light"><span class="opt-icon">☀️</span> Light Mode</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Language</div><div class="card-icon cyan">🌐</div></div>
+          <div class="settings-option selected" data-group="language" data-value="english"><span class="opt-icon">🇬🇧</span> English</div>
+          <div class="settings-option" data-group="language" data-value="telugu"><span class="opt-icon">🇮🇳</span> Telugu</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Currency</div><div class="card-icon green">💰</div></div>
+          <div class="settings-option selected" data-group="currency" data-value="INR"><span class="opt-icon">₹</span> INR — Indian Rupee</div>
+          <div class="settings-option" data-group="currency" data-value="USD"><span class="opt-icon">$</span> USD — US Dollar</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">System Info</div><div class="card-icon orange">ℹ️</div></div>
+          <div class="data-row"><span class="data-key">Project</span><span class="data-val">Home Automation</span></div>
+          <div class="data-row"><span class="data-key">Platform</span><span class="data-val">ESP32 + Firebase</span></div>
+          <div class="data-row"><span class="data-key">Protocol</span><span class="data-val">ESP-NOW + WiFi</span></div>
+          <div class="data-row"><span class="data-key">DB</span><span class="data-val">Firebase Realtime</span></div>
+          <div class="data-row"><span class="data-key">Version</span><span class="data-val">1.0.0</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-lg" id="saveBtn">💾 Save Settings</button>
+        <button class="btn btn-danger btn-lg" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </section>
+
+  </main>
+</div><!-- end page-app -->
+
+<!-- ============================================================
+     FIREBASE SDK
+============================================================ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+/* ────────────────── Firebase config ────────────────── */
+const firebaseConfig = {
+  apiKey: "AIzaSyA2jnWiW8CmXdDI7FoqBCC2OLsxgM5ztEI",
+  authDomain: "autobot-38246.firebaseapp.com",
+  databaseURL: "https://autobot-38246-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "autobot-38246",
+  storageBucket: "autobot-38246.appspot.com",
+  messagingSenderId: "453399649742",
+  appId: "1:453399649742:web:placeholder"
+};
+
+const app  = initializeApp(firebaseConfig);
+const db   = getDatabase(app);
+
+/* ────────────────── HELPERS ────────────────── */
+const PASSWORD = "admin123";
+const AUTH_KEY = "ha_auth";
+
+function isAuth(){ return sessionStorage.getItem(AUTH_KEY)==="1"; }
+function doLogin(pw){ if(pw===PASSWORD){ sessionStorage.setItem(AUTH_KEY,"1"); return true; } return false; }
+function doLogout(){ sessionStorage.removeItem(AUTH_KEY); showPage("login"); }
+
+function setText(id, val){ const el=document.getElementById(id); if(el) el.textContent=val; }
+function setPct(id, pct){ const el=document.getElementById(id); if(el) el.style.width=pct+"%"; }
+function qs(sel){ return document.querySelector(sel); }
+
+function toast(msg, type="info"){
+  const t=document.createElement("div"); t.className=`toast ${type}`; t.textContent=msg;
+  document.getElementById("toastContainer").appendChild(t);
+  setTimeout(()=>t.remove(), 3000);
+}
+
+function dbUpdate(path, data){ return update(ref(db, path), data).catch(e=>toast("Firebase error: "+e.message, "error")); }
+function dbListen(path, cb){ onValue(ref(db, path), snap=>cb(snap.val())); }
+
+/* ────────────────── CLOCK ────────────────── */
+function startClock(ids){
+  function tick(){
+    const now=new Date();
+    const s=now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=s; });
+  }
+  tick(); setInterval(tick,1000);
+}
+
+/* ────────────────── CONNECTION INDICATOR ────────────────── */
+const connRef = ref(db, ".info/connected");
+onValue(connRef, snap => {
+  const c = snap.val();
+  const dot   = document.getElementById("fbDot");
+  const label = document.getElementById("fbLabel");
+  if (dot)   { dot.className="fb-dot "+(c?"connected":"disconnected"); }
+  if (label) { label.textContent=c?"Connected":"Disconnected"; }
+});
+
+/* ────────────────── NAVIGATION ────────────────── */
+const SECTIONS = ["home","hall","bedroom","kitchen","door","settings"];
+
+window.navigate = function(name){
+  if(!isAuth()){ showPage("login"); return; }
+  SECTIONS.forEach(s=>{
+    const sec=document.getElementById("sec-"+s);
+    if(sec) sec.style.display = (s===name)?"block":"none";
+  });
+  document.querySelectorAll(".nav-item").forEach(el=>{
+    el.classList.toggle("active", el.dataset.nav===name);
+  });
+  // close sidebar on mobile
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebarOverlay").classList.remove("open");
+  // animate
+  const sec=document.getElementById("sec-"+name);
+  if(sec){ sec.classList.remove("fade-in"); void sec.offsetWidth; sec.classList.add("fade-in"); }
+};
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+name)?.classList.add("active");
+  if(name==="app") navigate("home");
+}
+
+/* ────────────────── LOGIN ────────────────── */
+// Particles
+(function(){
+  const c=document.getElementById("particles");
+  if(!c) return;
+  for(let i=0;i<40;i++){
+    const p=document.createElement("div"); p.className="particle";
+    p.style.cssText=`left:${Math.random()*100}%;animation-delay:${Math.random()*6}s;animation-duration:${4+Math.random()*6}s;width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;background:${Math.random()>.5?"var(--cyan)":"var(--purple)"};opacity:.4;`;
+    c.appendChild(p);
+  }
+})();
+
+// Toggle password visibility
+const pwInput = document.getElementById("password");
+document.getElementById("pwToggle")?.addEventListener("click",()=>{
+  const hidden=pwInput.type==="password"; pwInput.type=hidden?"text":"password";
+  document.getElementById("pwToggle").textContent=hidden?"🙈":"👁";
+});
+
+// Login form
+const pwError = document.getElementById("pwError");
+document.getElementById("loginForm")?.addEventListener("submit",e=>{
+  e.preventDefault();
+  const pw=pwInput.value.trim();
+  if(!pw){ pwError.textContent="Password required."; pwError.classList.add("show"); return; }
+  if(doLogin(pw)){
+    showPage("app");
+    startClock(["clockDisplay","clockHall","clockBedroom","clockKitchen","clockDoor","clockSettings"]);
+    initAllListeners();
+  } else {
+    pwError.textContent="Incorrect password."; pwError.classList.add("show"); pwInput.value=""; pwInput.focus();
+  }
+});
+pwInput?.addEventListener("input",()=>pwError.classList.remove("show"));
+
+/* ────────────────── HAMBURGER ────────────────── */
+document.getElementById("hamburger")?.addEventListener("click",()=>{
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("sidebarOverlay").classList.toggle("open");
+});
+document.getElementById("sidebarOverlay")?.addEventListener("click",()=>{
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebarOverlay").classList.remove("open");
+});
+
+/* ────────────────── NAV ITEMS ────────────────── */
+document.querySelectorAll(".nav-item[data-nav], .quick-nav-btn[data-nav]").forEach(el=>{
+  el.addEventListener("click",()=>navigate(el.dataset.nav));
+});
+
+/* ────────────────── ALL FIREBASE LISTENERS ────────────────── */
+function initAllListeners(){
+
+  /* ── MASTER ── */
+  dbListen("master", data=>{
+    if(!data) return;
+    const el=document.getElementById("masterStatus");
+    const online=data.online===true;
+    if(el){ el.textContent=online?"Online":"Offline"; el.className="status-badge "+(online?"online":"offline"); }
+    setText("masterWifi",   data.wifi   ?? "—");
+    setText("masterEspnow", data.espnow ?? "—");
+    setText("masterLastUpdate", data.lastUpdate ? new Date(data.lastUpdate).toLocaleTimeString() : "—");
+    // slave chips
+    const chips=document.getElementById("slaveChips");
+    if(chips){
+      chips.innerHTML="";
+      const slaves=["Hall","Bedroom","Kitchen","Door"];
+      let cnt=0;
+      slaves.forEach(s=>{
+        const on=data[s.toLowerCase()+"Online"]===true;
+        if(on) cnt++;
+        const d=document.createElement("div"); d.className="slave-chip "+(on?"on":"off");
+        d.textContent=(on?"✓ ":"✗ ")+s; chips.appendChild(d);
+      });
+      setText("connectedCount", cnt);
+    }
+  });
+
+  /* ── HALL ── */
+  dbListen("hall", data=>{
+    if(!data) return;
+    // dashboard
+    const ds=document.getElementById("d-hallStatus");
+    if(ds){ ds.textContent=data.online?"Online":"Offline"; ds.className="status-badge "+(data.online?"online":"offline"); }
+    setText("d-hallMotion", data.motion?"🔴 Detected":"🟢 Clear");
+    setText("d-hallLdr",    data.ldr ?? "—");
+    setText("d-hallLight",  data.light?"ON":"OFF");
+    setText("d-hallFan",    data.fan?"ON":"OFF");
+    // hall section
+    setText("h-motion", data.motion?"🔴 Motion Detected":"🟢 No Motion");
+    setText("h-ldr",    data.ldr ?? "—");
+    const ldrPct = data.ldr!=null ? Math.round((data.ldr/4095)*100) : 0;
+    setPct("h-ldrBar", ldrPct); setText("h-ldrPct", ldrPct+"%");
+    const isDark = data.ldr!=null && data.ldr<500;
+    setText("h-env", isDark?"🌑 Dark":"☀️ Bright");
+    setText("h-lightState", data.light?"ON":"OFF");
+    setText("h-fanState",   data.fan?"ON":"OFF");
+    setText("h-autoState",  data.autoMode?"Enabled":"Disabled");
+    const lt=document.getElementById("h-lightToggle"); if(lt) lt.checked=!!data.light;
+    const ft=document.getElementById("h-fanToggle");   if(ft) ft.checked=!!data.fan;
+    const at=document.getElementById("h-autoToggle");  if(at) at.checked=!!data.autoMode;
+    setText("h-s-light",  data.light?"ON":"OFF");
+    setText("h-s-fan",    data.fan?"ON":"OFF");
+    setText("h-s-motion", data.motion?"YES":"NO");
+    setText("h-s-auto",   data.autoMode?"ON":"OFF");
+    const as=document.getElementById("h-autoStatus");
+    if(as){
+      if(!data.autoMode){ as.textContent="Auto Mode OFF — Manual control active"; as.style.color="var(--text-muted)"; }
+      else if(data.motion&&isDark){ as.textContent="🟢 Auto: Light ON (motion + dark)"; as.style.color="var(--green)"; }
+      else if(data.motion){ as.textContent="🟡 Auto: Motion present, environment bright"; as.style.color="var(--yellow)"; }
+      else { as.textContent="⚪ Auto: Standby — no motion"; as.style.color="var(--text-dim)"; }
+    }
+  });
+
+  document.getElementById("h-lightToggle")?.addEventListener("change",async e=>{
+    await dbUpdate("hall",{light:e.target.checked}); toast("Hall Light "+(e.target.checked?"ON":"OFF"),e.target.checked?"success":"info");
+  });
+  document.getElementById("h-fanToggle")?.addEventListener("change",async e=>{
+    await dbUpdate("hall",{fan:e.target.checked}); toast("Hall Fan "+(e.target.checked?"ON":"OFF"),e.target.checked?"success":"info");
+  });
+  document.getElementById("h-autoToggle")?.addEventListener("change",async e=>{
+    await dbUpdate("hall",{autoMode:e.target.checked}); toast("Hall Auto Mode "+(e.target.checked?"Enabled":"Disabled"),"info");
+  });
+
+  /* ── BEDROOM ── */
+  dbListen("bedroom", data=>{
+    if(!data) return;
+    const ds=document.getElementById("d-bedroomStatus");
+    if(ds){ ds.textContent=data.online?"Online":"Offline"; ds.className="status-badge "+(data.online?"online":"offline"); }
+    const temp=data.temperature??25; const speed=data.fanSpeed??0;
+    setText("d-bedroomTemp",     temp.toFixed(1)+"°C");
+    setText("d-bedroomMotion",   data.motion?"🔴 Detected":"🟢 Clear");
+    setText("d-bedroomFanSpeed", speed+"%");
+    setText("d-bedroomLight",    data.bedLight?"ON":"OFF");
+    // bedroom section
+    const tempEl=document.getElementById("b-temp");
+    if(tempEl){ tempEl.textContent=temp.toFixed(1); tempEl.style.color=temp>=36?"var(--red)":temp>=33?"var(--orange)":temp>=30?"var(--yellow)":"var(--cyan)"; }
+    setPct("b-tempBar", Math.max(0,Math.min(100,((temp-20)/20)*100)));
+    setText("b-fanSpeed", speed+"%");
+    setPct("b-fanBar", speed);
+    const fi=document.getElementById("b-fanIcon");
+    if(fi){ fi.style.animation=speed>0?`spin ${speed>=70?.3:speed>=40?.6:1.2}s linear infinite`:"none"; }
+    setText("b-motion",     data.motion?"🔴 Detected":"🟢 Clear");
+    setText("b-lightState", data.bedLight?"ON":"OFF");
+    setText("b-fanState",   data.fan?"ON":"OFF");
+    setText("b-autoState",  data.autoMode?"Enabled":"Disabled");
+    const lt2=document.getElementById("b-lightToggle"); if(lt2) lt2.checked=!!data.bedLight;
+    const ft2=document.getElementById("b-fanToggle");   if(ft2) ft2.checked=!!data.fan;
+    const at2=document.getElementById("b-autoToggle");  if(at2) at2.checked=!!data.autoMode;
+    const as2=document.getElementById("b-autoStatus");
+    if(as2){
+      if(!data.autoMode){ as2.textContent="Auto Mode OFF — Manual control active"; as2.style.color="var(--text-muted)"; }
+      else if(data.motion&&temp>30){ const ts=temp>=36?100:temp>=33?70:40; as2.textContent=`🟢 Auto: Fan ON at ${ts}% (${temp.toFixed(1)}°C)`; as2.style.color="var(--green)"; }
+      else if(data.motion){ as2.textContent="🟡 Auto: Motion present, temp comfortable"; as2.style.color="var(--yellow)"; }
+      else{ as2.textContent="⚪ Auto: Standby — no motion"; as2.style.color="var(--text-dim)"; }
+    }
+  });
+
+  document.getElementById("b-lightToggle")?.addEventListener("change",async e=>{
+    await dbUpdate("bedroom",{bedLight:e.target.checked}); toast("Bed Light "+(e.target.checked?"ON":"OFF"),e.target.checked?"success":"info");
+  });
+  document.getElementById("b-fanToggle")?.addEventListener("change",async e=>{
+    await dbUpdate("bedroom",{fan:e.target.checked}); toast("Bedroom Fan "+(e.target.checked?"ON":"OFF"),e.target.checked?"success":"info");
+  });
+  document.getElementById("b-autoToggle")?.addEventListener("change",async e=>{
+    await dbUpdate("bedroom",{autoMode:e.target.checked}); toast("Bedroom Auto Mode "+(e.target.checked?"Enabled":"Disabled"),"info");
+  });
+
+  /* ── KITCHEN ── */
+  dbListen("kitchen", data=>{
+    if(!data) return;
+    const ds=document.getElementById("d-kitchenStatus");
+    const gasDanger=!!data.gas;
+    if(ds){ ds.textContent=data.online?"Online":"Offline"; ds.className="status-badge "+(data.online?"online":"offline"); }
+    setText("d-kitchenGas",     gasDanger?"⚠ Detected":"✅ Safe");
+    setText("d-kitchenLight",   data.light?"ON":"OFF");
+    setText("d-kitchenExhaust", data.exhaustFan?"ON":"OFF");
+    setText("d-kitchenBuzzer",  data.buzzer?"🔔 Active":"Silenced");
+    // kitchen section
+    const gv=document.getElementById("k-gasVal");
+    if(gv){ gv.textContent=gasDanger?"⚠ GAS DETECTED":"✅ SAFE"; gv.style.color=gasDanger?"var(--red)":"var(--green)"; }
+    const ga=document.getElementById("k-gasAlert");
+    if(ga) ga.classList.toggle("active",gasDanger);
+    const lt3=document.getElementById("k-lightToggle");   if(lt3) lt3.checked=!!data.light;
+    const et=document.getElementById("k-exhaustToggle");  if(et) et.checked=!!data.exhaustFan;
+    setText("k-lightState",   data.light?"ON":"OFF");
+    setText("k-exhaustState", data.exhaustFan?"ON":"OFF");
+    setText("k-buzzerState",  data.buzzer?"🔔 ON":"OFF");
+    setText("k-ls",  data.light?"ON":"OFF");
+    setText("k-es",  data.exhaustFan?"ON":"OFF");
+    setText("k-bs",  data.buzzer?"🔔 Active":"Silenced");
+    setText("k-gs",  gasDanger?"⚠ Detected":"✅ Safe");
+    const bb=document.getElementById("k-buzzerOffBtn");
+    if(bb){ bb.disabled=!data.buzzer; bb.style.opacity=data.buzzer?"1":".5"; }
+    const sm=document.getElementById("k-statusMsg");
+    if(sm){
+      if(gasDanger){ sm.textContent="⚠ GAS ALERT — Buzzer activated!"; sm.style.color="var(--red)"; }
+      else if(data.buzzer){ sm.textContent="⚠ Buzzer running — gas cleared, press BUZZER OFF"; sm.style.color="var(--orange)"; }
+      else{ sm.textContent="✅ All systems normal"; sm.style.color="var(--green)"; }
+    }
+  });
+
+  document.getElementById("k-lightToggle")?.addEventListener("change",async e=>{
+    await dbUpdate("kitchen",{light:e.target.checked}); toast("Kitchen Light "+(e.target.checked?"ON":"OFF"),e.target.checked?"success":"info");
+  });
+  document.getElementById("k-exhaustToggle")?.addEventListener("change",async e=>{
+    await dbUpdate("kitchen",{exhaustFan:e.target.checked}); toast("Exhaust Fan "+(e.target.checked?"ON":"OFF"),e.target.checked?"success":"info");
+  });
+  document.getElementById("k-buzzerOffBtn")?.addEventListener("click",async()=>{
+    await dbUpdate("kitchen",{buzzer:false}); toast("Buzzer silenced","warning");
+  });
+
+  /* ── DOOR ── */
+  dbListen("door", data=>{
+    if(!data) return;
+    const ds=document.getElementById("d-doorStatus");
+    if(ds){ ds.textContent=data.online?"Online":"Offline"; ds.className="status-badge "+(data.online?"online":"offline"); }
+    const locked=data.locked!==false;
+    setText("d-doorLock",   locked?"🔒 Locked":"🔓 Unlocked");
+    setText("d-doorCamera", data.camera?"Active":"Offline");
+    // door section
+    const icon=document.getElementById("dr-lockIcon");
+    if(icon) icon.textContent=locked?"🔒":"🔓";
+    const stat=document.getElementById("dr-lockStatus");
+    if(stat){ stat.textContent=locked?"LOCKED":"UNLOCKED"; stat.style.color=locked?"var(--red)":"var(--green)"; }
+    setText("dr-statusMsg",   locked?"Door is secured":"Door is open — lock when done");
+    setText("dr-cameraStatus",data.camera?"📷 Active":"📷 Offline");
+  });
+
+  document.getElementById("dr-lockBtn")?.addEventListener("click",async()=>{
+    await dbUpdate("door",{locked:true}); toast("Door LOCKED 🔒","success");
+  });
+  document.getElementById("dr-unlockBtn")?.addEventListener("click",async()=>{
+    await dbUpdate("door",{locked:false}); toast("Door UNLOCKED 🔓","warning");
+  });
+
+  /* ── SETTINGS ── */
+  dbListen("settings", data=>{
+    if(!data) return;
+    ["theme","language","currency"].forEach(group=>{
+      document.querySelectorAll(`.settings-option[data-group="${group}"]`).forEach(el=>{
+        el.classList.toggle("selected", el.dataset.value===data[group]);
+      });
+    });
+  });
+
+  document.querySelectorAll(".settings-option").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const group=el.dataset.group, value=el.dataset.value;
+      document.querySelectorAll(`.settings-option[data-group="${group}"]`).forEach(o=>o.classList.remove("selected"));
+      el.classList.add("selected");
+    });
+  });
+
+  document.getElementById("saveBtn")?.addEventListener("click",async()=>{
+    const prefs={};
+    ["theme","language","currency"].forEach(group=>{
+      const sel=qs(`.settings-option[data-group="${group}"].selected`);
+      if(sel) prefs[group]=sel.dataset.value;
+    });
+    await dbUpdate("settings", prefs);
+    toast("Settings saved ✓","success");
+  });
+
+  document.getElementById("logoutBtn")?.addEventListener("click",()=>doLogout());
+}
+
+/* ────────────────── INIT CHECK ────────────────── */
+if(isAuth()){
+  showPage("app");
+  startClock(["clockDisplay","clockHall","clockBedroom","clockKitchen","clockDoor","clockSettings"]);
+  initAllListeners();
+}
+</script>
+</body>
+</html>
